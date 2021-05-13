@@ -2,7 +2,7 @@
 
 Name:           %{realname}-xl
 Version:        1.16.9
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        A lightweight text editor written in Lua
 
 License:        MIT
@@ -70,6 +70,9 @@ desktop-file-install \
 %license LICENSE
 
 %changelog
+* Thu May 13 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 1.16.9-3
+- fix project search
+
 * Sat May 08 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 1.16.9-2
 - Add desktop file, update patch for bit32
 

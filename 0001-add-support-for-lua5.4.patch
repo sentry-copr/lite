@@ -1,15 +1,16 @@
-From 0336f71d62265f7dcedb3cf545e0c6b9fe1f92d3 Mon Sep 17 00:00:00 2001
+From 1931a57b34b07ff849695f6982a094e01736a126 Mon Sep 17 00:00:00 2001
 From: Jan200101 <sentrycraft123@gmail.com>
-Date: Sat, 8 May 2021 14:50:02 +0200
+Date: Thu, 13 May 2021 22:08:23 +0200
 Subject: [PATCH] add support for lua5.4
 
 Signed-off-by: Jan200101 <sentrycraft123@gmail.com>
 ---
- data/core/init.lua       | 2 +-
- data/core/statusview.lua | 2 +-
- data/core/tokenizer.lua  | 2 +-
- meson.build              | 2 +-
- 4 files changed, 4 insertions(+), 4 deletions(-)
+ data/core/init.lua             | 2 +-
+ data/core/statusview.lua       | 2 +-
+ data/core/tokenizer.lua        | 2 +-
+ data/plugins/projectsearch.lua | 2 +-
+ meson.build                    | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
 
 diff --git a/data/core/init.lua b/data/core/init.lua
 index 8d4d84c..4abd743 100644
@@ -38,7 +39,7 @@ index 58421c3..b1278b1 100644
        style.text, indent_label, indent_size,
        style.dim, self.separator2, style.text,
 diff --git a/data/core/tokenizer.lua b/data/core/tokenizer.lua
-index f307099..993dfef 100644
+index f307099..d481b42 100644
 --- a/data/core/tokenizer.lua
 +++ b/data/core/tokenizer.lua
 @@ -1,5 +1,5 @@
@@ -48,6 +49,19 @@ index f307099..993dfef 100644
  local tokenizer = {}
  
  local function push_token(t, type, text)
+diff --git a/data/plugins/projectsearch.lua b/data/plugins/projectsearch.lua
+index 4c1fca6..7eb2e20 100644
+--- a/data/plugins/projectsearch.lua
++++ b/data/plugins/projectsearch.lua
+@@ -171,7 +171,7 @@ function ResultsView:draw()
+   local text
+   if self.searching then
+     text = string.format("Searching %d%% (%d of %d files, %d matches) for %q...",
+-      per * 100, self.last_file_idx, files_number,
++      math.floor(per * 100), self.last_file_idx, files_number,
+       #self.results, self.query)
+   else
+     text = string.format("Found %d matches for %q",
 diff --git a/meson.build b/meson.build
 index 5b9576d..8bc2f44 100644
 --- a/meson.build
