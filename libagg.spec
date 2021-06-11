@@ -9,7 +9,8 @@ License:        BSD and Anti-Grain Geometry Public License
 URL:            https://github.com/franko/agg
 Source0:        %{url}/archive/v%{version}-%{tag}/%{name}-%{version}-%{tag}.tar.gz
 
-BuildRequires:  gcc, gcc-c++
+BuildRequires:  gcc
+BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig(freetype2)
 BuildRequires:  pkgconfig(x11)
 BuildRequires:  meson

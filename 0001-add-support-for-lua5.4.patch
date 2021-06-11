@@ -1,4 +1,4 @@
-From 1931a57b34b07ff849695f6982a094e01736a126 Mon Sep 17 00:00:00 2001
+From 0893537fccfaf25018703d68f900e01ded0fb794 Mon Sep 17 00:00:00 2001
 From: Jan200101 <sentrycraft123@gmail.com>
 Date: Thu, 13 May 2021 22:08:23 +0200
 Subject: [PATCH] add support for lua5.4
@@ -13,10 +13,10 @@ Signed-off-by: Jan200101 <sentrycraft123@gmail.com>
  5 files changed, 5 insertions(+), 5 deletions(-)
 
 diff --git a/data/core/init.lua b/data/core/init.lua
-index 8d4d84c..4abd743 100644
+index a7ae2a2..0d42a9c 100644
 --- a/data/core/init.lua
 +++ b/data/core/init.lua
-@@ -530,7 +530,7 @@ function core.confirm_close_all(close_fn, ...)
+@@ -586,7 +586,7 @@ function core.confirm_close_all(close_fn, ...)
  end
  
  local temp_uid = (system.get_time() * 1000) % 0xffffffff
@@ -39,7 +39,7 @@ index 58421c3..b1278b1 100644
        style.text, indent_label, indent_size,
        style.dim, self.separator2, style.text,
 diff --git a/data/core/tokenizer.lua b/data/core/tokenizer.lua
-index f307099..d481b42 100644
+index 83e0e66..d298833 100644
 --- a/data/core/tokenizer.lua
 +++ b/data/core/tokenizer.lua
 @@ -1,5 +1,5 @@
@@ -50,20 +50,20 @@ index f307099..d481b42 100644
  
  local function push_token(t, type, text)
 diff --git a/data/plugins/projectsearch.lua b/data/plugins/projectsearch.lua
-index 4c1fca6..7eb2e20 100644
+index 69a2709..6561f28 100644
 --- a/data/plugins/projectsearch.lua
 +++ b/data/plugins/projectsearch.lua
-@@ -171,7 +171,7 @@ function ResultsView:draw()
-   local text
+@@ -175,7 +175,7 @@ function ResultsView:draw()
    if self.searching then
-     text = string.format("Searching %d%% (%d of %d files, %d matches) for %q...",
--      per * 100, self.last_file_idx, files_number,
-+      math.floor(per * 100), self.last_file_idx, files_number,
-       #self.results, self.query)
-   else
-     text = string.format("Found %d matches for %q",
+     if files_number then
+       text = string.format("Searching %d%% (%d of %d files, %d matches) for %q...",
+-        per * 100, self.last_file_idx, files_number,
++        math.floor(per * 100), self.last_file_idx, files_number,
+         #self.results, self.query)
+     else
+       text = string.format("Searching (%d files, %d matches) for %q...",
 diff --git a/meson.build b/meson.build
-index 5b9576d..8bc2f44 100644
+index 9b1ab84..05ebb81 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -8,7 +8,7 @@ cc = meson.get_compiler('c')

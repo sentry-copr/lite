@@ -1,8 +1,8 @@
 %global         realname lite
 
 Name:           %{realname}-xl
-Version:        1.16.9
-Release:        3%{?dist}
+Version:        1.16.11
+Release:        1%{?dist}
 Summary:        A lightweight text editor written in Lua
 
 License:        MIT
@@ -16,8 +16,10 @@ Source5:        %{realname}64.png
 # lite-xl depends on lua5.2
 # this tries adding support for lua5.4
 Patch0:         0001-add-support-for-lua5.4.patch
+Patch1:         0001-documents-should-not-be-put-into-global-doc-root.patch
 
-BuildRequires:  gcc, gcc-c++
+BuildRequires:  gcc
+BuildRequires:  gcc-c++
 BuildRequires:  meson
 BuildRequires:  libX11-devel
 BuildRequires:  pkgconfig(sdl2)
@@ -39,8 +41,7 @@ and fast, implemented as simply as possible; easy to
 modify and extend, or to use without doing either.
 
 %prep
-%setup -q
-%patch0 -p1
+%autosetup -p1
 
 %build
 %meson
@@ -67,9 +68,17 @@ desktop-file-install \
 %{_datadir}/applications/%{realname}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{realname}.png
 %{_datadir}/icons/hicolor/scalable/apps/%{realname}.ico
+%{_docdir}/%{name}/contributors.md
+%{_docdir}/%{name}/default-keymap.md
+%{_docdir}/%{name}/licenses.md
+%{_docdir}/%{name}/usage.md
+
 %license LICENSE
 
 %changelog
+* Fri Jun 11 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 1.16.11-1
+- Update to 1.16.11
+
 * Thu May 13 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 1.16.9-3
 - fix project search
 
