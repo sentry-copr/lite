@@ -1,7 +1,7 @@
 %global         realname lite
 
 Name:           %{realname}-xl
-Version:        1.16.11
+Version:        1.16.12
 Release:        1%{?dist}
 Summary:        A lightweight text editor written in Lua
 
@@ -76,6 +76,9 @@ desktop-file-install \
 %license LICENSE
 
 %changelog
+* Tue Jun 22 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 1.16.12-1
+- Update to 1.16.12
+
 * Fri Jun 11 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 1.16.11-1
 - Update to 1.16.11
 
