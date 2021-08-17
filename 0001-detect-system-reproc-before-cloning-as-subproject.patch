@@ -1,0 +1,48 @@
+From 5bcbf7ff739e712ebcdb1dbb8b45d59d4b0fe304 Mon Sep 17 00:00:00 2001
+From: Jan200101 <sentrycraft123@gmail.com>
+Date: Tue, 17 Aug 2021 17:54:56 +0200
+Subject: [PATCH] detect system reproc before cloning as subproject
+
+Signed-off-by: Jan200101 <sentrycraft123@gmail.com>
+---
+ meson.build | 17 ++++++++++-------
+ 1 file changed, 10 insertions(+), 7 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index eaecc30..52411e6 100644
+--- a/meson.build
++++ b/meson.build
+@@ -57,6 +57,7 @@ libx11 = dependency('x11', required : false)
+ lua_dep = dependency('lua', required : false)
+ pcre2_dep = dependency('libpcre2-8')
+ sdl_dep = dependency('sdl2', method: 'config-tool')
++reproc_dep = dependency('reproc')
+ 
+ if not lua_dep.found()
+     lua_subproject = subproject('lua',
+@@ -65,13 +66,15 @@ if not lua_dep.found()
+     lua_dep = lua_subproject.get_variable('lua_dep')
+ endif
+ 
+-reproc_subproject = subproject('reproc',
+-    default_options: [
+-        'default_library=static', 'multithreaded=false',
+-        'reproc-cpp=false', 'examples=false'
+-    ]
+-)
+-reproc_dep = reproc_subproject.get_variable('reproc_dep')
++if not reproc_dep.found()
++    reproc_subproject = subproject('reproc',
++        default_options: [
++            'default_library=static', 'multithreaded=false',
++            'reproc-cpp=false', 'examples=false'
++        ]
++    )
++    reproc_dep = reproc_subproject.get_variable('reproc_dep')
++endif
+ 
+ lite_deps = [lua_dep, sdl_dep, reproc_dep, pcre2_dep, libm, libdl, libx11]
+ 
+-- 
+2.31.1
+

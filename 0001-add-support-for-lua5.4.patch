@@ -1,22 +1,112 @@
-From 0893537fccfaf25018703d68f900e01ded0fb794 Mon Sep 17 00:00:00 2001
+From 3f9e4079eb83e8b95f712caba5c47bc34472f157 Mon Sep 17 00:00:00 2001
 From: Jan200101 <sentrycraft123@gmail.com>
-Date: Thu, 13 May 2021 22:08:23 +0200
+Date: Tue, 17 Aug 2021 19:13:23 +0200
 Subject: [PATCH] add support for lua5.4
 
 Signed-off-by: Jan200101 <sentrycraft123@gmail.com>
 ---
- data/core/init.lua             | 2 +-
- data/core/statusview.lua       | 2 +-
- data/core/tokenizer.lua        | 2 +-
- data/plugins/projectsearch.lua | 2 +-
- meson.build                    | 2 +-
- 5 files changed, 5 insertions(+), 5 deletions(-)
+ data/core/commands/findreplace.lua | 12 ++++++------
+ data/core/doc/init.lua             | 10 +++++-----
+ data/core/init.lua                 |  2 +-
+ data/core/statusview.lua           |  2 +-
+ data/core/tokenizer.lua            |  4 ++--
+ data/plugins/projectsearch.lua     |  2 +-
+ meson.build                        |  2 +-
+ src/api/process.c                  |  2 +-
+ 8 files changed, 18 insertions(+), 18 deletions(-)
 
+diff --git a/data/core/commands/findreplace.lua b/data/core/commands/findreplace.lua
+index 6dd7dda..d5d9f6a 100644
+--- a/data/core/commands/findreplace.lua
++++ b/data/core/commands/findreplace.lua
+@@ -36,7 +36,7 @@ local function update_preview(sel, search_fn, text)
+     last_view:scroll_to_line(line2, true)
+     return true
+   else
+-    last_view.doc:set_selection(unpack(sel))
++    last_view.doc:set_selection(table.unpack(sel))
+     return false
+   end
+ end
+@@ -44,7 +44,7 @@ end
+ local function find(label, search_fn)
+   last_view, last_sel, last_finds = core.active_view,
+     { core.active_view.doc:get_selection() }, {}
+-  local text, found = last_view.doc:get_text(unpack(last_sel)), false
++  local text, found = last_view.doc:get_text(table.unpack(last_sel)), false
+ 
+   core.command_view:set_text(text, true)
+   core.status_view:show_tooltip(get_find_tooltip())
+@@ -55,8 +55,8 @@ local function find(label, search_fn)
+       last_fn, last_text = search_fn, text
+     else
+       core.error("Couldn't find %q", text)
+-      last_view.doc:set_selection(unpack(last_sel))
+-      last_view:scroll_to_make_visible(unpack(last_sel))
++      last_view.doc:set_selection(table.unpack(last_sel))
++      last_view:scroll_to_make_visible(table.unpack(last_sel))
+     end
+   end, function(text)
+     found = update_preview(last_sel, search_fn, text)
+@@ -64,8 +64,8 @@ local function find(label, search_fn)
+   end, function(explicit)
+     core.status_view:remove_tooltip()
+     if explicit then
+-      last_view.doc:set_selection(unpack(last_sel))
+-      last_view:scroll_to_make_visible(unpack(last_sel))
++      last_view.doc:set_selection(table.unpack(last_sel))
++      last_view:scroll_to_make_visible(table.unpack(last_sel))
+     end
+   end)
+ end
+diff --git a/data/core/doc/init.lua b/data/core/doc/init.lua
+index d05d9d4..6804549 100644
+--- a/data/core/doc/init.lua
++++ b/data/core/doc/init.lua
+@@ -185,9 +185,9 @@ local function selection_iterator(invariant, idx)
+   local target = invariant[3] and (idx*4 - 7) or (idx*4 + 1)
+   if target > #invariant[1] or target <= 0 or (type(invariant[3]) == "number" and invariant[3] ~= idx - 1) then return end
+   if invariant[2] then
+-    return idx+(invariant[3] and -1 or 1), sort_positions(unpack(invariant[1], target, target+4))
++    return idx+(invariant[3] and -1 or 1), sort_positions(table.unpack(invariant[1], target, target+4))
+   else
+-    return idx+(invariant[3] and -1 or 1), unpack(invariant[1], target, target+4)
++    return idx+(invariant[3] and -1 or 1), table.unpack(invariant[1], target, target+4)
+   end
+ end
+ 
+@@ -288,7 +288,7 @@ local function pop_undo(self, undo_stack, redo_stack, modified)
+     local line1, col1, line2, col2 = table.unpack(cmd)
+     self:raw_remove(line1, col1, line2, col2, redo_stack, cmd.time)
+   elseif cmd.type == "selection" then
+-    self.selections = { unpack(cmd) }
++    self.selections = { table.unpack(cmd) }
+   end
+ 
+   modified = modified or (cmd.type ~= "selection")
+@@ -322,7 +322,7 @@ function Doc:raw_insert(line, col, text, undo_stack, time)
+ 
+   -- push undo
+   local line2, col2 = self:position_offset(line, col, #text)
+-  push_undo(undo_stack, time, "selection", unpack(self.selections))
++  push_undo(undo_stack, time, "selection", table.unpack(self.selections))
+   push_undo(undo_stack, time, "remove", line, col, line2, col2)
+ 
+   -- update highlighter and assure selection is in bounds
+@@ -334,7 +334,7 @@ end
+ function Doc:raw_remove(line1, col1, line2, col2, undo_stack, time)
+   -- push undo
+   local text = self:get_text(line1, col1, line2, col2)
+-  push_undo(undo_stack, time, "selection", unpack(self.selections))
++  push_undo(undo_stack, time, "selection", table.unpack(self.selections))
+   push_undo(undo_stack, time, "insert", line1, col1, text)
+ 
+   -- get line content before/after removed text
 diff --git a/data/core/init.lua b/data/core/init.lua
-index a7ae2a2..0d42a9c 100644
+index 5c893d8..34def48 100644
 --- a/data/core/init.lua
 +++ b/data/core/init.lua
-@@ -586,7 +586,7 @@ function core.confirm_close_all(close_fn, ...)
+@@ -594,7 +594,7 @@ function core.confirm_close_docs(docs, close_fn, ...)
  end
  
  local temp_uid = (system.get_time() * 1000) % 0xffffffff
@@ -39,7 +129,7 @@ index 58421c3..b1278b1 100644
        style.text, indent_label, indent_size,
        style.dim, self.separator2, style.text,
 diff --git a/data/core/tokenizer.lua b/data/core/tokenizer.lua
-index 83e0e66..d298833 100644
+index a20dba5..f834e5a 100644
 --- a/data/core/tokenizer.lua
 +++ b/data/core/tokenizer.lua
 @@ -1,5 +1,5 @@
@@ -49,8 +139,17 @@ index 83e0e66..d298833 100644
  local tokenizer = {}
  
  local function push_token(t, type, text)
+@@ -155,7 +155,7 @@ function tokenizer.tokenize(incoming_syntax, text, state)
+         if count % 2 == 0 then break end
+       end
+     until not res[1] or not close or not target[3]
+-    return unpack(res)
++    return table.unpack(res)
+   end
+   
+   while i <= #text do
 diff --git a/data/plugins/projectsearch.lua b/data/plugins/projectsearch.lua
-index 69a2709..6561f28 100644
+index 45399ed..3538d8b 100644
 --- a/data/plugins/projectsearch.lua
 +++ b/data/plugins/projectsearch.lua
 @@ -175,7 +175,7 @@ function ResultsView:draw()
@@ -63,18 +162,31 @@ index 69a2709..6561f28 100644
      else
        text = string.format("Searching (%d files, %d matches) for %q...",
 diff --git a/meson.build b/meson.build
-index 9b1ab84..05ebb81 100644
+index eaecc30..4813c1a 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -8,7 +8,7 @@ cc = meson.get_compiler('c')
+@@ -54,7 +54,7 @@ endif
  libm = cc.find_library('m', required : false)
  libdl = cc.find_library('dl', required : false)
  libx11 = dependency('x11', required : false)
 -lua_dep = dependency('lua5.2', required : false)
 +lua_dep = dependency('lua', required : false)
+ pcre2_dep = dependency('libpcre2-8')
+ sdl_dep = dependency('sdl2', method: 'config-tool')
  
- if not lua_dep.found()
-     lua_subproject = subproject('lua', default_options: ['shared=false', 'use_readline=false', 'app=false'])
+diff --git a/src/api/process.c b/src/api/process.c
+index 4b018e4..bd40a9c 100644
+--- a/src/api/process.c
++++ b/src/api/process.c
+@@ -230,7 +230,7 @@ static int f_returncode(lua_State *L)
+ static int g_read(lua_State* L, int stream)
+ {
+     process_t* self = (process_t*) luaL_checkudata(L, 1, API_TYPE_PROCESS);
+-    unsigned long read_size = luaL_optunsigned(L, 2, READ_BUF_SIZE);
++    unsigned long read_size = luaL_optinteger(L, 2, READ_BUF_SIZE);
+ 
+     luaL_Buffer b;
+     uint8_t* buffer = (uint8_t*) luaL_buffinitsize(L, &b, read_size);
 -- 
 2.31.1
 
