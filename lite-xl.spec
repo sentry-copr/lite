@@ -1,8 +1,8 @@
 %global         realname lite
 
 Name:           %{realname}-xl
-Version:        2.0.0
-Release:        2%{?dist}
+Version:        2.0.1
+Release:        1%{?dist}
 Summary:        A lightweight text editor written in Lua
 
 License:        MIT
@@ -11,7 +11,9 @@ Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 # lite-xl depends on lua5.2
 # this tries adding support for lua5.4
 Patch0:         0001-add-support-for-lua5.4.patch
-Patch1:         0001-detect-system-reproc-before-cloning-as-subproject.patch
+# merged, wait for next release to remove
+# https://github.com/lite-xl/lite-xl/pull/412
+Patch1:         0001-use-dependency-fallbacks-use-system-reproc-if-availa.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -57,6 +59,9 @@ modify and extend, or to use without doing either.
 %license LICENSE
 
 %changelog
+* Fri Sep 03 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 2.0.1-1
+- Update to 2.0.1
+
 * Tue Aug 17 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 2.0.0-2
 - Update lua patch
 
