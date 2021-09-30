@@ -1,4 +1,4 @@
-From a025e8efb78cce592eebbc46979dcc9ead8c6b08 Mon Sep 17 00:00:00 2001
+From 867b81b67c6cf1d9c3406690050d74ddd436d175 Mon Sep 17 00:00:00 2001
 From: Jan200101 <sentrycraft123@gmail.com>
 Date: Tue, 17 Aug 2021 19:13:23 +0200
 Subject: [PATCH] add support for lua5.4
@@ -16,28 +16,28 @@ Signed-off-by: Jan200101 <sentrycraft123@gmail.com>
  8 files changed, 18 insertions(+), 18 deletions(-)
 
 diff --git a/data/core/commands/findreplace.lua b/data/core/commands/findreplace.lua
-index 6dd7dda..d5d9f6a 100644
+index f8e8e45..d1af0d8 100644
 --- a/data/core/commands/findreplace.lua
 +++ b/data/core/commands/findreplace.lua
-@@ -36,7 +36,7 @@ local function update_preview(sel, search_fn, text)
+@@ -37,7 +37,7 @@ local function update_preview(sel, search_fn, text)
      last_view:scroll_to_line(line2, true)
-     return true
+     found_expression = true
    else
 -    last_view.doc:set_selection(unpack(sel))
 +    last_view.doc:set_selection(table.unpack(sel))
-     return false
+     found_expression = false
    end
  end
-@@ -44,7 +44,7 @@ end
+@@ -55,7 +55,7 @@ end
  local function find(label, search_fn)
    last_view, last_sel, last_finds = core.active_view,
      { core.active_view.doc:get_selection() }, {}
--  local text, found = last_view.doc:get_text(unpack(last_sel)), false
-+  local text, found = last_view.doc:get_text(table.unpack(last_sel)), false
+-  local text = last_view.doc:get_text(unpack(last_sel))
++  local text = last_view.doc:get_text(table.unpack(last_sel))
+   found_expression = false
  
    core.command_view:set_text(text, true)
-   core.status_view:show_tooltip(get_find_tooltip())
-@@ -55,8 +55,8 @@ local function find(label, search_fn)
+@@ -69,8 +69,8 @@ local function find(label, search_fn)
        last_fn, last_text = search_fn, text
      else
        core.error("Couldn't find %q", text)
@@ -47,8 +47,8 @@ index 6dd7dda..d5d9f6a 100644
 +      last_view:scroll_to_make_visible(table.unpack(last_sel))
      end
    end, function(text)
-     found = update_preview(last_sel, search_fn, text)
-@@ -64,8 +64,8 @@ local function find(label, search_fn)
+     update_preview(last_sel, search_fn, text)
+@@ -79,8 +79,8 @@ local function find(label, search_fn)
    end, function(explicit)
      core.status_view:remove_tooltip()
      if explicit then
@@ -60,10 +60,10 @@ index 6dd7dda..d5d9f6a 100644
    end)
  end
 diff --git a/data/core/doc/init.lua b/data/core/doc/init.lua
-index d05d9d4..6804549 100644
+index aff31e9..85dd7ca 100644
 --- a/data/core/doc/init.lua
 +++ b/data/core/doc/init.lua
-@@ -185,9 +185,9 @@ local function selection_iterator(invariant, idx)
+@@ -198,9 +198,9 @@ local function selection_iterator(invariant, idx)
    local target = invariant[3] and (idx*4 - 7) or (idx*4 + 1)
    if target > #invariant[1] or target <= 0 or (type(invariant[3]) == "number" and invariant[3] ~= idx - 1) then return end
    if invariant[2] then
@@ -75,7 +75,7 @@ index d05d9d4..6804549 100644
    end
  end
  
-@@ -288,7 +288,7 @@ local function pop_undo(self, undo_stack, redo_stack, modified)
+@@ -301,7 +301,7 @@ local function pop_undo(self, undo_stack, redo_stack, modified)
      local line1, col1, line2, col2 = table.unpack(cmd)
      self:raw_remove(line1, col1, line2, col2, redo_stack, cmd.time)
    elseif cmd.type == "selection" then
@@ -84,7 +84,7 @@ index d05d9d4..6804549 100644
    end
  
    modified = modified or (cmd.type ~= "selection")
-@@ -322,7 +322,7 @@ function Doc:raw_insert(line, col, text, undo_stack, time)
+@@ -344,7 +344,7 @@ function Doc:raw_insert(line, col, text, undo_stack, time)
  
    -- push undo
    local line2, col2 = self:position_offset(line, col, #text)
@@ -93,7 +93,7 @@ index d05d9d4..6804549 100644
    push_undo(undo_stack, time, "remove", line, col, line2, col2)
  
    -- update highlighter and assure selection is in bounds
-@@ -334,7 +334,7 @@ end
+@@ -356,7 +356,7 @@ end
  function Doc:raw_remove(line1, col1, line2, col2, undo_stack, time)
    -- push undo
    local text = self:get_text(line1, col1, line2, col2)
@@ -103,10 +103,10 @@ index d05d9d4..6804549 100644
  
    -- get line content before/after removed text
 diff --git a/data/core/init.lua b/data/core/init.lua
-index 4af3592..b39e0a6 100644
+index af29176..4245737 100644
 --- a/data/core/init.lua
 +++ b/data/core/init.lua
-@@ -594,7 +594,7 @@ function core.confirm_close_docs(docs, close_fn, ...)
+@@ -599,7 +599,7 @@ function core.confirm_close_docs(docs, close_fn, ...)
  end
  
  local temp_uid = (system.get_time() * 1000) % 0xffffffff
@@ -149,10 +149,10 @@ index a20dba5..f834e5a 100644
    
    while i <= #text do
 diff --git a/data/plugins/projectsearch.lua b/data/plugins/projectsearch.lua
-index 3873da3..8607012 100644
+index dda3a2d..9258419 100644
 --- a/data/plugins/projectsearch.lua
 +++ b/data/plugins/projectsearch.lua
-@@ -175,7 +175,7 @@ function ResultsView:draw()
+@@ -176,7 +176,7 @@ function ResultsView:draw()
    if self.searching then
      if files_number then
        text = string.format("Searching %d%% (%d of %d files, %d matches) for %q...",
@@ -162,18 +162,18 @@ index 3873da3..8607012 100644
      else
        text = string.format("Searching (%d files, %d matches) for %q...",
 diff --git a/meson.build b/meson.build
-index 709288d..3b985c5 100644
+index 047ce90..e583cd1 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -53,7 +53,7 @@ endif
- #===============================================================================
- libm = cc.find_library('m', required : false)
- libdl = cc.find_library('dl', required : false)
--lua_dep = dependency('lua5.2', required : false)
-+lua_dep = dependency('lua', required : false)
- pcre2_dep = dependency('libpcre2-8')
- sdl_dep = dependency('sdl2', method: 'config-tool')
- 
+@@ -45,7 +45,7 @@ endif
+ if not get_option('source-only')
+     libm = cc.find_library('m', required : false)
+     libdl = cc.find_library('dl', required : false)
+-    lua_dep = dependency('lua5.2', fallback: ['lua', 'lua_dep'],
++    lua_dep = dependency('lua', fallback: ['lua', 'lua_dep'],
+         default_options: ['shared=false', 'use_readline=false', 'app=false']
+     )
+     pcre2_dep = dependency('libpcre2-8')
 diff --git a/src/api/process.c b/src/api/process.c
 index 4b018e4..bd40a9c 100644
 --- a/src/api/process.c

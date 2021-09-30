@@ -1,7 +1,7 @@
 %global         realname lite
 
 Name:           %{realname}-xl
-Version:        2.0.1
+Version:        2.0.2
 Release:        1%{?dist}
 Summary:        A lightweight text editor written in Lua
 
@@ -11,9 +11,6 @@ Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 # lite-xl depends on lua5.2
 # this tries adding support for lua5.4
 Patch0:         0001-add-support-for-lua5.4.patch
-# merged, wait for next release to remove
-# https://github.com/lite-xl/lite-xl/pull/412
-Patch1:         0001-use-dependency-fallbacks-use-system-reproc-if-availa.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -51,14 +48,17 @@ modify and extend, or to use without doing either.
 %files
 %{_bindir}/%{name}
 %{_datadir}/%{name}/
-%{_datadir}/applications/org.lite-xl.lite-xl.desktop
-%{_datadir}/metainfo/org.lite-xl.lite-xl.appdata.xml
+%{_datadir}/applications/org.lite_xl.lite_xl.desktop
+%{_datadir}/metainfo/org.lite_xl.lite_xl.appdata.xml
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 %{_docdir}/%{name}/
 
 %license LICENSE
 
 %changelog
+* Thu Sep 30 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 2.0.2-1
+- Update to 2.0.2
+
 * Fri Sep 03 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 2.0.1-1
 - Update to 2.0.1
 
