@@ -1,16 +1,16 @@
 %global         realname lite
 
 Name:           %{realname}-xl
-Version:        2.0.2
+Version:        2.0.4
 Release:        1%{?dist}
 Summary:        A lightweight text editor written in Lua
 
 License:        MIT
 URL:            https://github.com/franko/lite-xl
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
-# lite-xl depends on lua5.2
+# Lite-XL depends on lua5.2
 # this tries adding support for lua5.4
-Patch0:         0001-add-support-for-lua5.4.patch
+Patch0:         0001-Lua-5.4-Patch.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -23,8 +23,6 @@ BuildRequires:  pkgconfig(lua)
 BuildRequires:  pkgconfig(libagg)
 BuildRequires:  pkgconfig(reproc)
 BuildRequires:  desktop-file-utils
-# bit32 was only present in Lua 5.2 and we need it
-Requires:       lua-bit32
 Requires:       hicolor-icon-theme
 
 Conflicts:      %{realname}
@@ -56,6 +54,9 @@ modify and extend, or to use without doing either.
 %license LICENSE
 
 %changelog
+* Tue Dec 28 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 2.0.4-1
+- Update to 2.0.4
+
 * Thu Sep 30 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 2.0.2-1
 - Update to 2.0.2
 

@@ -1,22 +1,64 @@
-From 867b81b67c6cf1d9c3406690050d74ddd436d175 Mon Sep 17 00:00:00 2001
+From 6912e6da7ee26b86c4692a4e242abce437869157 Mon Sep 17 00:00:00 2001
 From: Jan200101 <sentrycraft123@gmail.com>
-Date: Tue, 17 Aug 2021 19:13:23 +0200
-Subject: [PATCH] add support for lua5.4
+Date: Tue, 28 Dec 2021 18:47:04 +0100
+Subject: [PATCH] Lua 5.4 Patch
 
 Signed-off-by: Jan200101 <sentrycraft123@gmail.com>
 ---
+ data/core/bit.lua                  | 30 ++++++++++++++++++++++++++++++
  data/core/commands/findreplace.lua | 12 ++++++------
- data/core/doc/init.lua             | 10 +++++-----
+ data/core/common.lua               |  2 +-
+ data/core/doc/init.lua             |  8 ++++----
  data/core/init.lua                 |  2 +-
  data/core/statusview.lua           |  2 +-
- data/core/tokenizer.lua            |  4 ++--
+ data/core/tokenizer.lua            |  7 ++++---
  data/plugins/projectsearch.lua     |  2 +-
- meson.build                        |  2 +-
+ meson.build                        |  4 +---
  src/api/process.c                  |  2 +-
- 8 files changed, 18 insertions(+), 18 deletions(-)
+ subprojects/lua.wrap               |  4 ----
+ 11 files changed, 50 insertions(+), 25 deletions(-)
+ create mode 100644 data/core/bit.lua
+ delete mode 100644 subprojects/lua.wrap
 
+diff --git a/data/core/bit.lua b/data/core/bit.lua
+new file mode 100644
+index 0000000..f357d5f
+--- /dev/null
++++ b/data/core/bit.lua
+@@ -0,0 +1,30 @@
++local bit = {}
++
++local LUA_NBITS = 32
++local ALLONES = (~(((~0) << (LUA_NBITS - 1)) << 1))
++
++local function trim(x)
++	return (x & ALLONES)
++end
++
++local function mask(n)
++	return (~((ALLONES << 1) << ((n) - 1)))
++end
++
++function bit.extract(n, field, width)
++	local r = trim(field)
++	local f = width
++	r = (r >> f) & mask(width)
++	return r
++end
++
++function bit.replace(n, v, field, width)
++	local r = trim(v);
++	local v = trim(field);
++	local f = width
++	local m = mask(width);
++	r = (r & ~(m << f)) | ((v & m) << f);
++	return r
++end
++
++return bit
+\ No newline at end of file
 diff --git a/data/core/commands/findreplace.lua b/data/core/commands/findreplace.lua
-index f8e8e45..d1af0d8 100644
+index 5d27aa6..db6a2dd 100644
 --- a/data/core/commands/findreplace.lua
 +++ b/data/core/commands/findreplace.lua
 @@ -37,7 +37,7 @@ local function update_preview(sel, search_fn, text)
@@ -30,8 +72,8 @@ index f8e8e45..d1af0d8 100644
  end
 @@ -55,7 +55,7 @@ end
  local function find(label, search_fn)
-   last_view, last_sel, last_finds = core.active_view,
-     { core.active_view.doc:get_selection() }, {}
+   last_view, last_sel = core.active_view,
+     { core.active_view.doc:get_selection() }
 -  local text = last_view.doc:get_text(unpack(last_sel))
 +  local text = last_view.doc:get_text(table.unpack(last_sel))
    found_expression = false
@@ -59,11 +101,24 @@ index f8e8e45..d1af0d8 100644
      end
    end)
  end
+diff --git a/data/core/common.lua b/data/core/common.lua
+index ab21b75..72d77dc 100644
+--- a/data/core/common.lua
++++ b/data/core/common.lua
+@@ -42,7 +42,7 @@ end
+ 
+ 
+ function common.distance(x1, y1, x2, y2)
+-    return math.sqrt(math.pow(x2-x1, 2)+math.pow(y2-y1, 2))
++    return math.sqrt(((x2-x1) ^ 2)+((y2-y1) ^ 2))
+ end
+ 
+ 
 diff --git a/data/core/doc/init.lua b/data/core/doc/init.lua
-index aff31e9..85dd7ca 100644
+index 06cde9f..231a2f9 100644
 --- a/data/core/doc/init.lua
 +++ b/data/core/doc/init.lua
-@@ -198,9 +198,9 @@ local function selection_iterator(invariant, idx)
+@@ -201,9 +201,9 @@ local function selection_iterator(invariant, idx)
    local target = invariant[3] and (idx*4 - 7) or (idx*4 + 1)
    if target > #invariant[1] or target <= 0 or (type(invariant[3]) == "number" and invariant[3] ~= idx - 1) then return end
    if invariant[2] then
@@ -75,16 +130,7 @@ index aff31e9..85dd7ca 100644
    end
  end
  
-@@ -301,7 +301,7 @@ local function pop_undo(self, undo_stack, redo_stack, modified)
-     local line1, col1, line2, col2 = table.unpack(cmd)
-     self:raw_remove(line1, col1, line2, col2, redo_stack, cmd.time)
-   elseif cmd.type == "selection" then
--    self.selections = { unpack(cmd) }
-+    self.selections = { table.unpack(cmd) }
-   end
- 
-   modified = modified or (cmd.type ~= "selection")
-@@ -344,7 +344,7 @@ function Doc:raw_insert(line, col, text, undo_stack, time)
+@@ -348,7 +348,7 @@ function Doc:raw_insert(line, col, text, undo_stack, time)
  
    -- push undo
    local line2, col2 = self:position_offset(line, col, #text)
@@ -93,7 +139,7 @@ index aff31e9..85dd7ca 100644
    push_undo(undo_stack, time, "remove", line, col, line2, col2)
  
    -- update highlighter and assure selection is in bounds
-@@ -356,7 +356,7 @@ end
+@@ -360,7 +360,7 @@ end
  function Doc:raw_remove(line1, col1, line2, col2, undo_stack, time)
    -- push undo
    local text = self:get_text(line1, col1, line2, col2)
@@ -103,10 +149,10 @@ index aff31e9..85dd7ca 100644
  
    -- get line content before/after removed text
 diff --git a/data/core/init.lua b/data/core/init.lua
-index af29176..4245737 100644
+index 928df22..d5c6b80 100644
 --- a/data/core/init.lua
 +++ b/data/core/init.lua
-@@ -599,7 +599,7 @@ function core.confirm_close_docs(docs, close_fn, ...)
+@@ -804,7 +804,7 @@ function core.confirm_close_docs(docs, close_fn, ...)
  end
  
  local temp_uid = (system.get_time() * 1000) % 0xffffffff
@@ -129,17 +175,35 @@ index 58421c3..b1278b1 100644
        style.text, indent_label, indent_size,
        style.dim, self.separator2, style.text,
 diff --git a/data/core/tokenizer.lua b/data/core/tokenizer.lua
-index a20dba5..f834e5a 100644
+index 57c17a0..5bee406 100644
 --- a/data/core/tokenizer.lua
 +++ b/data/core/tokenizer.lua
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,6 @@
  local syntax = require "core.syntax"
--
-+local bit32 = require "bit32"
+ local common = require "core.common"
++local bit = require "core.bit"
+ 
  local tokenizer = {}
  
- local function push_token(t, type, text)
-@@ -155,7 +155,7 @@ function tokenizer.tokenize(incoming_syntax, text, state)
+@@ -72,7 +73,7 @@ local function retrieve_syntax_state(incoming_syntax, state)
+     -- syntax we're using. Rather than walking the bytes, and calling into
+     -- `syntax` each time, we could probably cache this in a single table.
+     for i = 0, 2 do
+-      local target = bit32.extract(state, i*8, 8)
++      local target = bit.extract(state, i*8, 8)
+       if target ~= 0 then
+         if current_syntax.patterns[target].syntax then
+           subsyntax_info = current_syntax.patterns[target]
+@@ -114,7 +115,7 @@ function tokenizer.tokenize(incoming_syntax, text, state)
+   -- Should be used to set the state variable. Don't modify it directly.
+   local function set_subsyntax_pattern_idx(pattern_idx)
+     current_pattern_idx = pattern_idx
+-    state = bit32.replace(state, pattern_idx, current_level*8, 8)
++    state = bit.replace(state, pattern_idx, current_level*8, 8)
+   end
+   
+   
+@@ -161,7 +162,7 @@ function tokenizer.tokenize(incoming_syntax, text, state)
          if count % 2 == 0 then break end
        end
      until not res[1] or not close or not target[3]
@@ -162,18 +226,20 @@ index dda3a2d..9258419 100644
      else
        text = string.format("Searching (%d files, %d matches) for %q...",
 diff --git a/meson.build b/meson.build
-index 047ce90..e583cd1 100644
+index ccdfdd0..298c0b9 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -45,7 +45,7 @@ endif
- if not get_option('source-only')
+@@ -47,9 +47,7 @@ if not get_option('source-only')
      libm = cc.find_library('m', required : false)
      libdl = cc.find_library('dl', required : false)
+     threads_dep = dependency('threads')
 -    lua_dep = dependency('lua5.2', fallback: ['lua', 'lua_dep'],
-+    lua_dep = dependency('lua', fallback: ['lua', 'lua_dep'],
-         default_options: ['shared=false', 'use_readline=false', 'app=false']
-     )
+-        default_options: ['shared=false', 'use_readline=false', 'app=false']
+-    )
++    lua_dep = dependency('lua')
      pcre2_dep = dependency('libpcre2-8')
+     sdl_dep = dependency('sdl2', method: 'config-tool')
+     reproc_dep = dependency('reproc', fallback: ['reproc', 'reproc_dep'],
 diff --git a/src/api/process.c b/src/api/process.c
 index 4b018e4..bd40a9c 100644
 --- a/src/api/process.c
@@ -187,6 +253,16 @@ index 4b018e4..bd40a9c 100644
  
      luaL_Buffer b;
      uint8_t* buffer = (uint8_t*) luaL_buffinitsize(L, &b, read_size);
+diff --git a/subprojects/lua.wrap b/subprojects/lua.wrap
+deleted file mode 100644
+index 1be7895..0000000
+--- a/subprojects/lua.wrap
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[wrap-git]
+-directory = lua
+-url = https://github.com/franko/lua
+-revision = v5.2.4-7
 -- 
-2.31.1
+2.33.1
 
