@@ -1,40 +1,32 @@
-%global         realname lite
 
-Name:           %{realname}-xl
-Version:        2.0.4
+Name:           lite-xl
+Version:        2.1.0
 Release:        1%{?dist}
 Summary:        A lightweight text editor written in Lua
 
 License:        MIT
-URL:            https://github.com/franko/lite-xl
+URL:            https://github.com/lite-xl/lite-xl
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
-# Lite-XL depends on lua5.2
-# this tries adding support for lua5.4
-Patch0:         0001-Lua-5.4-Patch.patch
 
 BuildRequires:  gcc
-BuildRequires:  gcc-c++
 BuildRequires:  meson
-BuildRequires:  libX11-devel
-BuildRequires:  pkgconfig(sdl2)
-BuildRequires:  pkgconfig(freetype2)
-BuildRequires:  pkgconfig(x11)
 BuildRequires:  pkgconfig(lua)
-BuildRequires:  pkgconfig(libagg)
-BuildRequires:  pkgconfig(reproc)
+BuildRequires:  pkgconfig(libpcre2-8)
+BuildRequires:  pkgconfig(freetype2)
+BuildRequires:  pkgconfig(sdl2)
 BuildRequires:  desktop-file-utils
 Requires:       hicolor-icon-theme
 
-Conflicts:      %{realname}
-
 %description
-lite is a lightweight text editor written mostly in Lua
-it aims to provide something practical, pretty, small
-and fast, implemented as simply as possible; easy to
-modify and extend, or to use without doing either.
+Lite XL is derived from lite. It is a lightweight text editor written
+mostly in Lua — it aims to provide something practical, pretty, small
+and fast easy to modify and extend, or to use without doing either.
+
+The aim of Lite XL compared to lite is to be more user friendly,
+improve the quality of font rendering, and reduce CPU usage.
 
 %prep
-%autosetup -p1
+%autosetup
 
 %build
 %meson
@@ -54,6 +46,9 @@ modify and extend, or to use without doing either.
 %license LICENSE
 
 %changelog
+* Wed Nov 02 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 2.1.0-1
+- Update to 2.1.0
+
 * Tue Dec 28 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 2.0.4-1
 - Update to 2.0.4
 
