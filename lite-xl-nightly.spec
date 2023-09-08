@@ -33,7 +33,7 @@ improve the quality of font rendering, and reduce CPU usage.
 %autosetup -n %{realname}-master
 
 %build
-%meson
+%meson -Duse_system_lua=true
 %meson_build
 
 %install
@@ -42,8 +42,8 @@ improve the quality of font rendering, and reduce CPU usage.
 %files
 %{_bindir}/%{realname}
 %{_datadir}/%{realname}/
-%{_datadir}/applications/org.lite_xl.lite_xl.desktop
-%{_datadir}/metainfo/org.lite_xl.lite_xl.appdata.xml
+%{_datadir}/applications/com.lite_xl.LiteXL.desktop
+%{_datadir}/metainfo/com.lite_xl.LiteXL.appdata.xml
 %{_datadir}/icons/hicolor/scalable/apps/%{realname}.svg
 %{_docdir}/%{realname}/
 
