@@ -43,7 +43,7 @@ improve the quality of font rendering, and reduce CPU usage.
 %{_bindir}/%{realname}
 %{_datadir}/%{realname}/
 %{_datadir}/applications/com.lite_xl.LiteXL.desktop
-%{_datadir}/metainfo/com.lite_xl.LiteXL.appdata.xml
+%{_datadir}/metainfo/com.lite_xl.LiteXL.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/%{realname}.svg
 %{_docdir}/%{realname}/
 
