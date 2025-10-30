@@ -15,7 +15,7 @@ BuildRequires:  meson
 BuildRequires:  pkgconfig(lua)
 BuildRequires:  pkgconfig(libpcre2-8)
 BuildRequires:  pkgconfig(freetype2)
-BuildRequires:  pkgconfig(sdl2)
+BuildRequires:  pkgconfig(sdl3)
 BuildRequires:  desktop-file-utils
 Requires:       hicolor-icon-theme
 
